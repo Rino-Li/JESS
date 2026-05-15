@@ -1,13 +1,13 @@
 # AoI Experiment Platform
 
-This package runs offline AoI scheduling experiments on `processed_trace/slot_packets_100ms.csv`.
+This package runs offline AoI scheduling experiments on `data/processed/slot_packets_100ms.csv`.
 
 ## Run Built-in Schedulers
 
 ```powershell
-python -m experiment.run_aoi --scheduler max_aoi --output experiment_results/aoi/max_aoi
-python -m experiment.run_aoi --scheduler round_robin --output experiment_results/aoi/round_robin
-python -m experiment.run_aoi --scheduler random --seed 1 --output experiment_results/aoi/random
+uv run python -m experiment.run_aoi --scheduler max_aoi --output experiment_results/aoi/max_aoi
+uv run python -m experiment.run_aoi --scheduler round_robin --output experiment_results/aoi/round_robin
+uv run python -m experiment.run_aoi --scheduler random --seed 1 --output experiment_results/aoi/random
 ```
 
 Use `--aoi-threshold-ms` to change the threshold used by AoI violation probability.
@@ -39,7 +39,7 @@ class MyScheduler(Scheduler):
 Then run it with `module:Class`:
 
 ```powershell
-python -m experiment.run_aoi --scheduler experiment.schedulers.my_scheduler:MyScheduler
+uv run python -m experiment.run_aoi --scheduler experiment.schedulers.my_scheduler:MyScheduler
 ```
 
 The platform handles trace loading, DT update, AoI calculation, metric export, and summary generation.

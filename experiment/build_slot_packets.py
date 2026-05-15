@@ -6,9 +6,10 @@ from collections import defaultdict
 from pathlib import Path
 
 
-DEFAULT_INPUT = "raw_trace.csv"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_INPUT = str(PROJECT_ROOT / "data" / "raw" / "raw_trace.csv")
 DEFAULT_SLOT_MS = 100
-DEFAULT_OUTPUT_DIR = "processed_trace"
+DEFAULT_OUTPUT_DIR = str(PROJECT_ROOT / "data" / "processed")
 
 
 def parse_args():

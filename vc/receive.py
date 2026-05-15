@@ -42,9 +42,12 @@ SAFETY_MARGIN_MM = 100.0
 COLLISION_DISTANCE_MM = 1000.0
 STALE_SECONDS = 2.0
 CAPTURE_DURATION_SECONDS = 15 * 60
-DATA_LOG_PATH = Path(__file__).resolve().parent / "agv_pose_log.csv"
-COUNT_LOG_PATH = Path(__file__).resolve().parent / "component_count_log.csv"
-RAW_TRACE_PATH = Path(__file__).resolve().parent / "raw_trace.csv"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+RAW_DATA_DIR = PROJECT_ROOT / "data" / "raw"
+RAW_DATA_DIR.mkdir(parents=True, exist_ok=True)
+DATA_LOG_PATH = RAW_DATA_DIR / "agv_pose_log.csv"
+COUNT_LOG_PATH = RAW_DATA_DIR / "component_count_log.csv"
+RAW_TRACE_PATH = RAW_DATA_DIR / "raw_trace.csv"
 
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")

@@ -9,14 +9,24 @@ from pathlib import Path
 import paho.mqtt.client as mqtt
 from PIL import Image, ImageTk
 
-from receive import (
-    AGV_LENGTH_MM,
-    AGV_TOPICS,
-    AGV_WIDTH_MM,
-    MQTT_BROKER_HOST,
-    MQTT_BROKER_PORT,
-    parse_payload,
-)
+try:
+    from .receive import (
+        AGV_LENGTH_MM,
+        AGV_TOPICS,
+        AGV_WIDTH_MM,
+        MQTT_BROKER_HOST,
+        MQTT_BROKER_PORT,
+        parse_payload,
+    )
+except ImportError:
+    from receive import (
+        AGV_LENGTH_MM,
+        AGV_TOPICS,
+        AGV_WIDTH_MM,
+        MQTT_BROKER_HOST,
+        MQTT_BROKER_PORT,
+        parse_payload,
+    )
 
 
 WINDOW_TITLE = "VC AGV Realtime Viewer"
@@ -25,6 +35,8 @@ CANVAS_HEIGHT = 760
 PANEL_WIDTH = 240
 MARGIN = 60
 REFRESH_MS = 50
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+ICON_DIR = PROJECT_ROOT / "assets" / "agv_icons"
 
 MANUAL_VIEW_BOUNDS = {
     "min_x": -9500.0,
@@ -34,12 +46,12 @@ MANUAL_VIEW_BOUNDS = {
 }
 
 ICON_FILES = [
-    "AGV_03.png",
-    "AGV_04.png",
-    "AGV_05.png",
-    "AGV_06.png",
-    "AGV_07.png",
-    "AGV_08.png",
+    ICON_DIR / "AGV_03.png",
+    ICON_DIR / "AGV_04.png",
+    ICON_DIR / "AGV_05.png",
+    ICON_DIR / "AGV_06.png",
+    ICON_DIR / "AGV_07.png",
+    ICON_DIR / "AGV_08.png",
 ]
 ICON_FORWARD_DEG = 0.0
 ICON_EXTRA_ROTATION_DEG = 0.0
@@ -451,4 +463,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

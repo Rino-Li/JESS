@@ -7,31 +7,56 @@ from pathlib import Path
 
 from PIL import Image, ImageTk
 
-from visualize_agv import (
-    AGV_LENGTH_MM,
-    AGV_WIDTH_MM,
-    CANVAS_HEIGHT,
-    CANVAS_WIDTH,
-    FEEDER_COLOR,
-    GRID_COLOR,
-    ICON_FILES,
-    IconManager,
-    MAP_COLOR,
-    MAP_OUTLINE,
-    MAP_REGIONS,
-    MANUAL_VIEW_BOUNDS,
-    MARGIN,
-    PANEL_WIDTH,
-    SINK_COLOR,
-    STATIONS,
-    STATION_OUTLINE,
-    TEXT_COLOR,
-    WINDOW_TITLE,
-    agv_sort_key,
-)
+try:
+    from .visualize_agv import (
+        AGV_LENGTH_MM,
+        AGV_WIDTH_MM,
+        CANVAS_HEIGHT,
+        CANVAS_WIDTH,
+        FEEDER_COLOR,
+        GRID_COLOR,
+        ICON_FILES,
+        IconManager,
+        MAP_COLOR,
+        MAP_OUTLINE,
+        MAP_REGIONS,
+        MANUAL_VIEW_BOUNDS,
+        MARGIN,
+        PANEL_WIDTH,
+        SINK_COLOR,
+        STATIONS,
+        STATION_OUTLINE,
+        TEXT_COLOR,
+        WINDOW_TITLE,
+        agv_sort_key,
+    )
+except ImportError:
+    from visualize_agv import (
+        AGV_LENGTH_MM,
+        AGV_WIDTH_MM,
+        CANVAS_HEIGHT,
+        CANVAS_WIDTH,
+        FEEDER_COLOR,
+        GRID_COLOR,
+        ICON_FILES,
+        IconManager,
+        MAP_COLOR,
+        MAP_OUTLINE,
+        MAP_REGIONS,
+        MANUAL_VIEW_BOUNDS,
+        MARGIN,
+        PANEL_WIDTH,
+        SINK_COLOR,
+        STATIONS,
+        STATION_OUTLINE,
+        TEXT_COLOR,
+        WINDOW_TITLE,
+        agv_sort_key,
+    )
 
 
-DEFAULT_TRACE = "raw_trace.csv"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_TRACE = str(PROJECT_ROOT / "data" / "raw" / "raw_trace.csv")
 DEFAULT_SPEED = 10.0
 DEFAULT_REFRESH_MS = 50
 

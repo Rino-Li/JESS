@@ -1,20 +1,27 @@
 import argparse
 import json
+from pathlib import Path
 
 from .models import SimulationConfig
 from .simulator import run_simulation
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_TRACE = str(PROJECT_ROOT / "data" / "processed" / "slot_packets_100ms.csv")
+DEFAULT_METADATA = str(PROJECT_ROOT / "data" / "processed" / "slot_packets_100ms_metadata.json")
+DEFAULT_OUTPUT_ROOT = PROJECT_ROOT / "experiment_results" / "aoi"
 
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Run the basic AoI digital-twin simulation.")
     parser.add_argument(
         "--trace",
-        default="processed_trace/slot_packets_100ms.csv",
+        default=DEFAULT_TRACE,
         help="Path to fixed-slot packet trace CSV",
     )
     parser.add_argument(
         "--metadata",
-        default="processed_trace/slot_packets_100ms_metadata.json",
+        default=DEFAULT_METADATA,
         help="Path to packet trace metadata JSON",
     )
     parser.add_argument(
@@ -41,7 +48,7 @@ def parse_args():
 
 def main():
     args = parse_args()
-    output_dir = args.output or f"experiment_results/aoi/{args.scheduler}"
+    output_dir = args.output or str(DEFAULT_OUTPUT_ROOT / args.scheduler)
     config = SimulationConfig(
         trace_path=args.trace,
         metadata_path=args.metadata,
