@@ -1,0 +1,9 @@
+[project]
+name = "vc-agv"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.9"
+dependencies = [
+    "paho-mqtt>=2.1.0",
+    "pillow>=11.3.0",
+]
