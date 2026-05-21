@@ -27,7 +27,10 @@ def parse_args():
     parser.add_argument(
         "--scheduler",
         default="max_aoi",
-        help="Scheduler to evaluate: round_robin, random, max_aoi, or custom module:Class",
+        help=(
+            "Scheduler to evaluate: round_robin, random, max_aoi, tv_pod_like, "
+            "delta_like, or custom module:Class"
+        ),
     )
     parser.add_argument("--seed", type=int, default=1, help="Random seed for stochastic schedulers")
     parser.add_argument("--start-slot", type=int, default=1, help="First evaluated slot")

@@ -1,15 +1,19 @@
 import importlib
 
 from .base import Scheduler
+from .delta_like import DeltaLikeScheduler
 from .max_aoi import MaxAoIScheduler
 from .random_scheduler import RandomScheduler
 from .round_robin import RoundRobinScheduler
+from .tv_pod_like import TVPoDLikeScheduler
 
 
 BUILTIN_SCHEDULERS = {
     "round_robin": RoundRobinScheduler,
     "random": RandomScheduler,
     "max_aoi": MaxAoIScheduler,
+    "tv_pod_like": TVPoDLikeScheduler,
+    "delta_like": DeltaLikeScheduler,
 }
 
 
@@ -41,6 +45,8 @@ __all__ = [
     "RoundRobinScheduler",
     "RandomScheduler",
     "MaxAoIScheduler",
+    "TVPoDLikeScheduler",
+    "DeltaLikeScheduler",
     "create_scheduler",
     "load_scheduler_class",
 ]

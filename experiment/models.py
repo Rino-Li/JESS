@@ -47,6 +47,12 @@ class TwinRecord:
     packet_id: int
     generation_slot: int
     generation_time_unix: float
+    device_type: str
+    message_type: str
+    x_mm: Optional[float] = None
+    y_mm: Optional[float] = None
+    yaw_deg: Optional[float] = None
+    component_count: Optional[int] = None
 
 
 @dataclass(frozen=True)

@@ -186,11 +186,11 @@ def make_packet_row(packet_id, slot_index, slot_start, slot_end, slot_seconds, o
         "observed_in_slot": "1" if observed_now else "0",
         "initial_backfill": "1" if initial_backfill else "0",
         "payload_json": json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
-        "x_mm": "",
-        "y_mm": "",
-        "z_mm": "",
-        "yaw_deg": "",
-        "component_count": "",
+        "x_mm": "0.000",
+        "y_mm": "0.000",
+        "z_mm": "0.000",
+        "yaw_deg": "0.000",
+        "component_count": "0",
     }
 
     if observation["message_type"] == "pose":
