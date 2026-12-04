@@ -3,4 +3,6 @@ __pycache__/
 .venv/
 .idea/
 experiment_results/
+data/
+docs/*.csv
 

@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+experiment_results/
+data/raw/
+data/processed/
+data/datasets/
+uv.lock
