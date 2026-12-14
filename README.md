@@ -1,46 +1,67 @@
-# JESS — 面向协同数字孪生的组级快照一致性调度
+# JESS: Belief-based Distributed Scheduling for Joint-State Reliability in Industrial Digital Twins
 
-本仓库实现核心算法 `ours_dist`：在共享无线信道受限的条件下，维护协作组的联合快照一致性，避免数字孪生因"时间撕裂"的状态组合做出错误推理。
+Reference implementation of **JESS** (Joint-State rEliability aware diStributed Scheduling), a cloud–edge scheduling mechanism for collaborative digital twins (DTs) that share a constrained uplink.
 
-方法要点：云端只广播一个全局信道价格 `λ`；节点依据自身 AoII、被动监听（overhearing）维护的组内状态信念，以及组级边际收益计算本地优先级，高于 `λ` 才参与 CSMA 竞争。控制开销恒定，不随协作组数量线性增长。
+## Abstract
 
-## 环境要求
+> Industrial Digital Twins (DT) rely on continuous state updates of devices over resource-constrained channels. Existing studies adopt single-device update policies to optimize transmission. However, in industrial scenarios, some devices jointly serve the same process, and the DT consumes their states as a joint state to evolve. Updating them independently may assemble a joint state from both fresh and stale states, making it unreliable and eventually leading to incorrect evolution if it is not resolved in time. We therefore propose Joint-State rEliability aware diStributed Scheduling (JESS), which extends the update objective from the single update interval to the duration of joint state unreliability. Since neither the DT nor any device can observe the current states of others, this duration cannot be optimized directly, and JESS instead constructs an upper bound that is proved to dominate it. This upper bound is approached through an edge-cloud mechanism, where the DT broadcasts a price reflecting the contention load, and each device evaluates its update benefit through update beliefs about collaborating devices and decides whether to contend. Experiments in an industrial multi-AGV scenario demonstrate that, under heavy contention, JESS shortens the duration of joint-state unreliability by 9.1% over the strongest baseline.
 
-| 项目 | 要求 | 说明 |
+## Repository overview
+
+This repository accompanies the paper above and contains:
+
+| Path | Contents |
+|---|---|
+| `core_agv/` | **Standalone reference implementation of JESS.** Self-contained; does not import from the parent project. |
+| `experiment/` | Original offline experimental platform (baselines, batch runners, comparison/plotting utilities). Research code kept for reference. |
+| `vc/` | MQTT collection, live visualization and raw-trace replay for the Visual Components scenario. |
+| `docs/` | Metric summaries and experiment notes. |
+| `assets/` | AGV icons used by the visualizer. |
+
+The algorithm itself lives in `core_agv/` and is the recommended entry point. Data sets are **not** included in this repository.
+
+## Requirements
+
+| Item | Requirement | Notes |
 |---|---|---|
-| Python | **≥ 3.9** | 已在 3.9 / 3.14 上验证 |
-| 核心算法运行依赖 | **仅 Python 标准库** | `dist_sim.py` 与 `collision/` 只用标准库，无需安装第三方包 |
-| MQTT 数据采集（可选） | `paho-mqtt ≥ 2.1.0` | 仅 `vc/receive.py` 需要；不采集数据可不装 |
+| Python | **>= 3.9** | Verified on 3.9 and 3.14 |
+| Core algorithm | **Standard library only** | JESS and the collision evaluator need no third-party packages |
+| MQTT collection (optional) | `paho-mqtt >= 2.1.0` | Only needed by `vc/receive.py` |
 
-> 算法本身没有 numpy / matplotlib / pandas 等依赖。如果你的环境只有干净的 Python 3.9+，直接就能跑仿真。
+JESS uses only `argparse`, `csv`, `json`, `math`, `random`, `statistics`, `itertools`, `collections`, `pathlib` and `typing`. A clean Python installation is sufficient to run the scheduler.
 
-## 安装
+## Installation
 
-仅运行核心算法——无需安装任何依赖，克隆后直接进入 `core_agv/` 即可。
+Running the core algorithm requires no installation:
 
-如需使用 MQTT 采集模块：
+```bash
+cd core_agv
+python -m experiment.dist_sim --help
+```
+
+For the optional data-collection module:
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r core_agv/requirements.txt
 ```
 
-也可以用 `uv`（仓库根目录有 `pyproject.toml` 和 `uv.lock`）：
+Alternatively, with `uv` (configuration files are provided at the repository root):
 
 ```bash
 uv sync
 uv run python -m experiment.dist_sim --help
 ```
 
-## 数据准备
+## Data preparation
 
-**本仓库不包含数据集、样例轨迹与实验结果**，需要自行准备两个配套文件：
+JESS consumes a fixed-slot packet trace plus matching metadata. Provide:
 
-1. `slot_packets_100ms.csv` — 定长时隙数据包轨迹
-2. `slot_packets_100ms_metadata.json` — 元数据，必须包含 `device_ids` 字段
+1. `slot_packets_100ms.csv` — per-slot packets for every device;
+2. `slot_packets_100ms_metadata.json` — must contain a `device_ids` list.
 
-CSV 必需列：
+Required CSV columns:
 
 ```
 packet_id, slot_index, slot_start_unix, slot_end_unix, slot_elapsed_ms,
@@ -50,11 +71,11 @@ observed_in_slot, initial_backfill, payload_json,
 x_mm, y_mm, z_mm, yaw_deg, component_count
 ```
 
-其中 `observed_in_slot` / `initial_backfill` 取值为 `0` 或 `1`；位姿与计数列允许为空。
+`observed_in_slot` and `initial_backfill` are `0` / `1`; pose and count fields may be empty.
 
-默认查找顺序为 `core_agv/data/processed/` → `core_agv/data/example/`；若两者都不存在，请用 `--trace` 和 `--metadata` 显式指定路径。
+Default lookup order is `core_agv/data/processed/`, then `core_agv/data/example/`. When neither exists, pass `--trace` and `--metadata` explicitly.
 
-## 运行
+## Running JESS
 
 ```bash
 cd core_agv
@@ -64,59 +85,81 @@ python -m experiment.dist_sim \
   --metadata /path/to/slot_packets_100ms_metadata.json
 ```
 
-先用 `--help` 查看全部可调参数：
+### Reproducing the paper configuration
+
+The command-line defaults are tuned for general use; the paper (Table I) uses the values below. Pass them explicitly to reproduce the reported experiments:
 
 ```bash
-python -m experiment.dist_sim --help
+python -m experiment.dist_sim \
+  --trace /path/to/slot_packets_100ms.csv \
+  --metadata /path/to/slot_packets_100ms_metadata.json \
+  --rescue-value 1 \
+  --preventive-kappa 0.02 \
+  --cw-rho 8 \
+  --price-eta 0.02 \
+  --price-window 50 \
+  --target-contention 2 \
+  --cw0 32 \
+  --cw-min 4 \
+  --active-risk-distance-mm 5000
 ```
 
-常用参数：
+Correspondence with the paper's notation:
 
-| 参数 | 默认值 | 用途 |
-|---|---:|---|
-| `--seed` | 1 | 退避与链路随机数种子 |
-| `--start-slot` / `--end-slot` | 1 / 全部 | 评估时隙范围 |
-| `--packets-per-slot` | 1 | 每时隙可成功上传的包数 |
-| `--target-contention` | 4 | 价格反馈目标竞争节点数 |
-| `--price-eta` | 0.05 | 价格更新步长 |
-| `--active-risk-distance-mm` | 动态 | 活跃风险组的车距阈值 |
-| `--node-error-threshold` | 500 | 单车状态误差阈值 |
-| `--link-success-prob` | 1.0 | 链路成功概率 |
-| `--ack-erasure-prob` | 0.0 | ACK 对监听节点的丢失概率 |
+| Paper | CLI flag | Paper value | Code default |
+|---|---|---:|---:|
+| `V_th` (recovery value) | `--rescue-value` | 1 | 1000 |
+| `κ` (excess-load weight) | `--preventive-kappa` | 0.02 | 1.0 |
+| `ρ` (priority differentiation) | `--cw-rho` | 8 | 1.0 |
+| `η` (price step size) | `--price-eta` | 0.02 | 0.05 |
+| `M` (price window) | `--price-window` | 50 | 50 |
+| `Ū` (target contention load) | `--target-contention` | 2 | 4.0 |
+| `CW0` (base contention window) | `--cw0` | 32 | 32.0 |
+| `CW_min` | `--cw-min` | 4 | 1.0 |
+| 5000 mm proximity groups | `--active-risk-distance-mm` | 5000 | 2 × warning distance |
 
-## 输出
+Other frequently used flags: `--seed`, `--start-slot`, `--end-slot`, `--packets-per-slot`, `--node-error-threshold`, `--link-success-prob`, `--ack-erasure-prob`. Use `--help` for the full list.
 
-默认写入 `core_agv/experiment_results/dist_sim/`：
+## Source code guide
 
-| 文件 | 内容 |
+The implementation is organized along the paper's problem decomposition:
+
+| File | Role in the paper |
 |---|---|
-| `collision_detection_summary.json` | 检测率、检测延迟、误报、新鲜度、组指标与通信统计 |
-| `episode_detection_metrics.csv` | 每段参考风险是否被检测及检测延迟 |
-| `truth_collision_events.csv` / `dt_collision_events.csv` | 完整观测侧与孪生侧的风险事件 |
-| `group_aoii_metrics.csv` | 状态误差、组滞后、组不可用时间与车辆对时间差 |
-| `freshness_device_aoi.csv` | 各设备每时隙的信息年龄与更新记录 |
-| `competition_timeseries.csv` | 节点收益、信念误差、竞争与退避情况 |
-| `price_timeseries.csv` | 价格、竞争节点数与成功上传数 |
+| `core_agv/experiment/dist_sim.py` | JESS main loop and decision rule. `run_distributed_simulation` drives slot-by-slot scheduling; `build_dist_decisions` builds the one-step reliability benefit; `error_belief` implements the age-conditioned risk parameter `b_j(t) = Ψ_j(A_j(t))` (Eq. 13–14); `rescue_probability_two_node` evaluates the peer-load distribution by dynamic programming (Eq. 15–22); `contention_window` maps net benefit to the backoff window (Eq. 25); `broadcast_ack` models ACK overhearing used for public AoI reconstruction. |
+| `core_agv/experiment/twin.py` | DT-side replica update, AoI and state-error evolution. |
+| `core_agv/experiment/thresholds.py` | Resolves task thresholds, including the group threshold `g_k` used by the surrogate objective. |
+| `core_agv/experiment/models.py` | Data structures: `Packet`, `SlotFrame`, `TwinRecord`. |
+| `core_agv/experiment/data_loader.py` | CSV/metadata loading and slot assembly. |
+| `core_agv/experiment/paths.py` | Default trace locations. |
+| `core_agv/experiment/collision/` | Collision geometry, truth-side risk-event detection, and DT-side evaluation (detection ratio, detection delay, group AoII, unreliability probability). |
 
-## 代码结构
+Reading order: `run_distributed_simulation` → `build_dist_decisions` → `error_belief` → `rescue_probability_two_node` → `contention_window` → `broadcast_ack`; the twin update is in `twin.py`, and application-layer metrics are in `collision/evaluate.py`.
 
-```
-core_agv/
-├── experiment/
-│   ├── dist_sim.py              # ours_dist 主算法：价格反馈、退避竞争、ACK 监听
-│   ├── twin.py                  # 数字孪生状态更新与 AoI / 状态误差
-│   ├── models.py                # 数据包、时隙与孪生状态结构
-│   ├── data_loader.py           # 数据集读取
-│   ├── thresholds.py            # 任务与组状态阈值
-│   ├── paths.py                 # 默认数据路径
-│   └── collision/               # 碰撞几何、参考风险检测与效果评估
-├── requirements.txt
-├── pyproject.toml
-└── README.md
-```
+**Scope note.** The implementation instantiates collaborative groups as two-AGV risk pairs derived from proximity, which is the experimental setting reported in the paper. The scheduler is myopic (one-step), consistent with Section IV-C of the paper; it is an offline simulator, not a deployed MAC protocol.
 
-阅读顺序建议：从 `dist_sim.py` 的 `run_distributed_simulation` 看整体循环，再看 `build_dist_decisions`、`error_belief`、`rescue_probability_two_node`、`contention_window` 和 `broadcast_ack`；孪生更新在 `twin.py`，应用层指标在 `collision/evaluate.py`。
+## Outputs
 
-## 仿真口径
+Results are written to `core_agv/experiment_results/dist_sim/`:
 
-这是离线算法验证版本：活跃车辆对按完整轨迹的当前位置构建，误差用完整轨迹与孪生状态比较，信念的运动统计从整段输入轨迹预先标定。退避按退避值排序选择上传者。这些设定用于复现实验，尚不是部署到真实车辆上的完全因果无线协议。
+| File | Contents |
+|---|---|
+| `collision_detection_summary.json` | Detection ratio, detection delay, false alarms, freshness, group metrics, communication statistics |
+| `episode_detection_metrics.csv` | Per-episode detection flag, delay and replica age at detection |
+| `truth_collision_events.csv` / `dt_collision_events.csv` | Risk events on the truth side and the DT side |
+| `group_aoii_metrics.csv` | State error, group lag, group unavailability, pair time skew |
+| `freshness_device_aoi.csv` | Per-device AoI and update records per slot |
+| `competition_timeseries.csv` | Node benefit, belief error, contention and backoff traces |
+| `price_timeseries.csv` | Price, contention entrants and successful uploads |
+
+## Expected results
+
+The paper reports that under 18-AGV contention JESS improves the collision-risk detection ratio by 31.9% over DELTA and 27.2% over AoV, and reduces true group AoII by 43.1% relative to TV-PoD and 9.1% relative to DELTA. Gains grow with fleet size and channel contention; at 6 AGVs, where contention is mild, DELTA remains competitive.
+
+## License
+
+MIT License. See [LICENSE](LICENSE).
+
+## Contact
+
+This repository accompanies an anonymous submission. For questions about the code, please open an issue.
