@@ -6,6 +6,11 @@ Reference implementation of **JESS** (Joint-State rEliability aware diStributed 
 
 > Industrial Digital Twins (DT) rely on continuous state updates of devices over resource-constrained channels. Existing studies adopt single-device update policies to optimize transmission. However, in industrial scenarios, some devices jointly serve the same process, and the DT consumes their states as a joint state to evolve. Updating them independently may assemble a joint state from both fresh and stale states, making it unreliable and eventually leading to incorrect evolution if it is not resolved in time. We therefore propose Joint-State rEliability aware diStributed Scheduling (JESS), which extends the update objective from the single update interval to the duration of joint state unreliability. Since neither the DT nor any device can observe the current states of others, this duration cannot be optimized directly, and JESS instead constructs an upper bound that is proved to dominate it. This upper bound is approached through an edge-cloud mechanism, where the DT broadcasts a price reflecting the contention load, and each device evaluates its update benefit through update beliefs about collaborating devices and decides whether to contend. Experiments in an industrial multi-AGV scenario demonstrate that, under heavy contention, JESS shortens the duration of joint-state unreliability by 9.1% over the strongest baseline.
 
+<p align="center">
+  <img src="vc.gif" width="45%">
+  <img src="simulation.gif" width="45%">
+</p>
+
 ## Repository overview
 
 This repository accompanies the paper above and contains:
