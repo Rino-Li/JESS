@@ -23,8 +23,7 @@ def resolve_thresholds(
     """Resolve task thresholds shared by schedulers and evaluators.
 
     The default proxy group threshold intentionally stays equal to
-    `2 * freshness_k_slots`: for the current pair-risk experiment, this is the
-    discrete two-node instance of the paper's shared group threshold g_k.
+    `2 * freshness_k_slots` for the current pair-risk experiment.
     """
     resolved_group_error_threshold = (
         group_error_threshold
